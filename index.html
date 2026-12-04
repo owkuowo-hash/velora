@@ -1,0 +1,413 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101014">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Velora">
+<title>Velora</title>
+<style>
+:root {
+  --bg:#101014;
+  --panel:#19191f;
+  --panel2:#22222b;
+  --text:#f4f1f8;
+  --muted:#92909d;
+  --accent:#a783e8;
+  --line:#2c2935;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  min-height:100vh;
+  padding-bottom:95px;
+}
+button,input,textarea {font:inherit}
+button {cursor:pointer}
+header {
+  padding:calc(env(safe-area-inset-top) + 22px) 20px 18px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  position:sticky;
+  top:0;
+  background:rgba(16,16,20,.96);
+  z-index:5;
+  border-bottom:1px solid var(--line);
+}
+.logo {font-size:27px;font-weight:750;letter-spacing:2px}
+.logo span {color:var(--accent)}
+.header-sub {font-size:11px;color:var(--muted);letter-spacing:2px;margin-top:3px}
+.avatar {
+  width:47px;height:47px;border-radius:50%;
+  display:grid;place-items:center;
+  background:linear-gradient(145deg,#594477,#241e32);
+  font-size:23px;flex-shrink:0;
+}
+main {padding:23px 18px;max-width:650px;margin:auto}
+h1 {font-size:27px;margin:0 0 7px}
+h2 {font-size:19px;margin:25px 0 13px}
+p {color:var(--muted);line-height:1.5}
+.muted {color:var(--muted)}
+.hero {
+  padding:23px;border:1px solid #443453;border-radius:22px;
+  background:linear-gradient(140deg,#282034,#17151e 75%);
+  margin-bottom:27px;
+}
+.hero .eyebrow {color:#c3a6ef;font-size:11px;letter-spacing:2px}
+.hero h1 {font-size:30px;margin:12px 0}
+.hero p {font-size:14px;margin:0 0 18px}
+.primary {
+  background:var(--accent);color:#17111f;border:0;
+  border-radius:13px;padding:13px 18px;font-weight:700;
+}
+.secondary {
+  background:var(--panel2);color:var(--text);
+  border:1px solid var(--line);border-radius:13px;
+  padding:12px 15px;
+}
+.section-head {display:flex;justify-content:space-between;align-items:center}
+.section-head h2 {margin:0 0 13px}
+.text-button {background:none;border:0;color:#c5a6f2;font-size:13px}
+.card {
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:17px;padding:14px;margin-bottom:11px;
+}
+.chat-card {display:flex;align-items:center;gap:13px;width:100%;text-align:left;color:var(--text)}
+.chat-card .details {flex:1;min-width:0}
+.name {font-weight:650;font-size:15px}
+.preview {font-size:13px;color:var(--muted);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.character-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.character {
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:18px;padding:15px;min-width:0;
+  color:var(--text);text-align:left;
+}
+.character .avatar {width:58px;height:58px;font-size:27px;margin-bottom:13px}
+.character p {font-size:12px;margin:6px 0 0}
+input,textarea {
+  width:100%;background:#1b1a22;color:var(--text);
+  border:1px solid #393441;border-radius:12px;
+  padding:13px;margin:7px 0 15px;outline:none;
+}
+input:focus,textarea:focus {border-color:var(--accent)}
+textarea {min-height:100px;resize:vertical}
+label {font-size:13px;color:#c4bfce}
+.bottom-nav {
+  position:fixed;bottom:0;left:0;right:0;z-index:10;
+  display:flex;justify-content:space-around;
+  padding:11px 7px calc(env(safe-area-inset-bottom) + 9px);
+  background:rgba(23,22,29,.97);
+  border-top:1px solid var(--line);
+}
+.nav-btn {
+  border:0;background:none;color:var(--muted);
+  font-size:10px;display:flex;flex-direction:column;
+  align-items:center;gap:5px;min-width:60px;
+}
+.nav-btn .symbol {font-size:21px}
+.nav-btn.active {color:#c7a6f5}
+.empty {text-align:center;padding:35px 18px;color:var(--muted)}
+.empty .symbol {font-size:40px;margin-bottom:12px}
+.chat-header {display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.back {border:0;background:none;color:var(--text);font-size:25px;padding:5px}
+.messages {display:flex;flex-direction:column;gap:12px;padding-bottom:15px}
+.bubble {
+  max-width:87%;padding:13px 15px;border-radius:17px;
+  line-height:1.5;font-size:14px;white-space:pre-wrap;
+}
+.bot {align-self:flex-start;background:#25222d;border:1px solid #383142;border-bottom-left-radius:5px}
+.user {align-self:flex-end;background:#594477;border-bottom-right-radius:5px}
+.chat-compose {
+  position:sticky;bottom:80px;background:var(--bg);
+  display:flex;gap:8px;align-items:center;padding-top:10px;
+}
+.chat-compose input {margin:0;flex:1;min-width:0}
+.chat-compose button {height:46px;width:48px;padding:0;font-size:20px}
+.notice {font-size:11px;color:var(--muted);text-align:center;margin-top:9px}
+.tag {font-size:10px;color:#c7a6f5;letter-spacing:1px}
+hr {border:0;border-top:1px solid var(--line);margin:22px 0}
+.hidden {display:none!important}
+footer {text-align:center;color:#696573;font-size:11px;padding:20px}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">VELORA<span>.</span></div>
+    <div class="header-sub">YOUR PRIVATE WORLD</div>
+  </div>
+  <div class="avatar">✦</div>
+</header>
+
+<main id="app"></main>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="home"><span class="symbol">⌂</span>Chats</button>
+  <button class="nav-btn" data-tab="characters"><span class="symbol">♙</span>Characters</button>
+  <button class="nav-btn" data-tab="create"><span class="symbol">＋</span>Create</button>
+  <button class="nav-btn" data-tab="settings"><span class="symbol">⚙</span>Settings</button>
+</nav>
+
+<script>
+const KEY = "velora_data_v1";
+
+const starterCharacters = [
+  {
+    id:"alex",
+    name:"Alexander",
+    emoji:"🖤",
+    description:"Tajemniczy, pewny siebie i trudny do rozszyfrowania.",
+    personality:"Spokojny, inteligentny, sarkastyczny. Lubi przejmować inicjatywę.",
+    story:"Alexander ma skomplikowaną przeszłość i rzadko komu ufa.",
+    greeting:"*Opiera się o framugę drzwi i unosi wzrok.* Nie spodziewałem się, że dziś cię zobaczę.",
+    scenario:"Spotykacie się późnym wieczorem."
+  },
+  {
+    id:"elena",
+    name:"Elena",
+    emoji:"🌙",
+    description:"Ciepła, tajemnicza i pełna niespodzianek.",
+    personality:"Empatyczna, błyskotliwa, odważna.",
+    story:"Elena uwielbia nocne spacery i historie, których nikt nie zna.",
+    greeting:"*Uśmiecha się lekko, odsuwając krzesło.* Chodź, właśnie o tobie myślałam.",
+    scenario:"Przypadkowe spotkanie w małej kawiarni."
+  },
+  {
+    id:"noah",
+    name:"Noah",
+    emoji:"⚡",
+    description:"Żywiołowy, spontaniczny i nieprzewidywalny.",
+    personality:"Dowcipny, energiczny, czasem uparty.",
+    story:"Noah zawsze wpada w sytuacje, z których trudno wyjść.",
+    greeting:"*Wbiega do pokoju z szerokim uśmiechem.* Dobrze, że jesteś! Mam pewien pomysł.",
+    scenario:"Wspólna przygoda zaczyna się niespodziewanie."
+  }
+];
+
+let data = loadData();
+let tab = "home";
+let activeChat = null;
+
+function loadData(){
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY));
+    if(saved) return saved;
+  } catch(e){}
+  return {characters:starterCharacters,chats:{}};
+}
+
+function save(){
+  try {localStorage.setItem(KEY,JSON.stringify(data));}
+  catch(e){alert("Brak miejsca na zapis. Spróbuj usunąć część danych.");}
+}
+
+function esc(value){
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+function character(id){
+  return data.characters.find(c=>c.id===id);
+}
+
+function showTab(next){
+  tab=next;
+  activeChat=null;
+  document.querySelectorAll(".nav-btn").forEach(b=>{
+    b.classList.toggle("active",b.dataset.tab===tab);
+  });
+  render();
+}
+
+document.querySelectorAll(".nav-btn").forEach(b=>{
+  b.addEventListener("click",()=>showTab(b.dataset.tab));
+});
+
+function render(){
+  const app=document.getElementById("app");
+  if(activeChat){renderChat(app);return;}
+  if(tab==="home") renderHome(app);
+  if(tab==="characters") renderCharacters(app);
+  if(tab==="create") renderCreate(app);
+  if(tab==="settings") renderSettings(app);
+}
+
+function renderHome(app){
+  const chats=Object.values(data.chats).sort((a,b)=>b.updated-a.updated);
+  app.innerHTML=`
+    <div class="hero">
+      <div class="eyebrow">WELCOME TO YOUR WORLD</div>
+      <h1>Your stories.<br>Your universe.</h1>
+      <p>Każda historia zaczyna się od jednego spotkania.</p>
+      <button class="primary" id="explore">Explore characters ↗</button>
+    </div>
+    <div class="section-head"><h2>Recent conversations</h2></div>
+    ${chats.length ? chats.map(c=>{
+      const ch=character(c.characterId);
+      if(!ch)return "";
+      const last=c.messages[c.messages.length-1];
+      return `<button class="card chat-card" data-open="${esc(ch.id)}">
+        <div class="avatar">${esc(ch.emoji)}</div>
+        <div class="details"><div class="name">${esc(ch.name)}</div>
+        <div class="preview">${esc(last?.text || "Nowa rozmowa")}</div></div>
+        <span class="muted">›</span>
+      </button>`;
+    }).join("") : `<div class="empty"><div class="symbol">✧</div><div>No conversations yet</div><p>Wybierz postać i rozpocznij swoją pierwszą historię.</p></div>`}
+    <footer>VELORA · YOUR PRIVATE WORLD</footer>`;
+  document.getElementById("explore").onclick=()=>showTab("characters");
+  app.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openChat(b.dataset.open));
+}
+
+function renderCharacters(app){
+  app.innerHTML=`
+    <h1>Characters</h1>
+    <p>Meet the personalities of your world.</p>
+    <div class="character-grid">
+    ${data.characters.map(c=>`
+      <button class="character" data-character="${esc(c.id)}">
+        <div class="avatar">${esc(c.emoji)}</div>
+        <div class="name">${esc(c.name)}</div>
+        <p>${esc(c.description)}</p>
+      </button>`).join("")}
+    </div>
+    <footer>CREATE YOUR OWN UNIVERSE</footer>`;
+  app.querySelectorAll("[data-character]").forEach(b=>{
+    b.onclick=()=>openChat(b.dataset.character);
+  });
+}
+
+function renderCreate(app){
+  app.innerHTML=`
+    <h1>Create character</h1>
+    <p>Bring a new personality into your world.</p>
+    <form id="characterForm">
+      <label>Character name</label>
+      <input name="name" placeholder="e.g. Adrian" required maxlength="35">
+      <label>Avatar emoji</label>
+      <input name="emoji" placeholder="e.g. 🖤" maxlength="8">
+      <label>Short description</label>
+      <input name="description" placeholder="Who are they?" maxlength="120">
+      <label>Personality</label>
+      <textarea name="personality" placeholder="Describe their personality..."></textarea>
+      <label>Backstory</label>
+      <textarea name="story" placeholder="What is their past?"></textarea>
+      <label>Scenario</label>
+      <textarea name="scenario" placeholder="Where does your story begin?"></textarea>
+      <label>First greeting</label>
+      <textarea name="greeting" placeholder="What do they say when you meet?"></textarea>
+      <button class="primary" type="submit" style="width:100%">Save character ✦</button>
+    </form>`;
+  document.getElementById("characterForm").onsubmit=e=>{
+    e.preventDefault();
+    const f=new FormData(e.target);
+    const c={
+      id:"c"+Date.now(),
+      name:f.get("name").trim(),
+      emoji:f.get("emoji").trim()||"✦",
+      description:f.get("description").trim()||"A new personality in your world.",
+      personality:f.get("personality").trim(),
+      story:f.get("story").trim(),
+      scenario:f.get("scenario").trim(),
+      greeting:f.get("greeting").trim()||"Hello. I'm glad you're here."
+    };
+    data.characters.push(c);
+    save();
+    showTab("characters");
+  };
+}
+
+function renderSettings(app){
+  app.innerHTML=`
+    <h1>Settings</h1>
+    <p>Your Velora experience.</p>
+    <div class="card">
+      <div class="name">✦ About Velora</div>
+      <p>Your private world for characters, conversations and stories.</p>
+      <span class="tag">VERSION 0.1 · PROTOTYPE</span>
+    </div>
+    <div class="card">
+      <div class="name">Privacy & storage</div>
+      <p>Postacie i rozmowy są zapisywane lokalnie w pamięci przeglądarki na tym urządzeniu.</p>
+      <p>Wyczyszczenie danych Safari może usunąć zapisane rozmowy. Na tym etapie nie ma synchronizacji ani kopii zapasowej.</p>
+    </div>
+    <div class="card">
+      <div class="name">AI engine</div>
+      <p>Silnik AI nie jest jeszcze podłączony. Obecny czat jest wersją demonstracyjną.</p>
+      <span class="tag">COMING IN A FUTURE UPDATE</span>
+    </div>
+    <button class="secondary" id="reset">Reset demo data</button>
+    <footer>Made for your imagination.</footer>`;
+  document.getElementById("reset").onclick=()=>{
+    if(confirm("Czy na pewno usunąć wszystkie postacie i rozmowy?")){
+      localStorage.removeItem(KEY);
+      data={characters:starterCharacters,chats:{}};
+      showTab("home");
+    }
+  };
+}
+
+function openChat(id){
+  const c=character(id);
+  if(!c)return;
+  if(!data.chats[id]){
+    data.chats[id]={
+      characterId:id,
+      updated:Date.now(),
+      messages:[{role:"bot",text:c.greeting || "Hello. I'm glad you're here."}]
+    };
+    save();
+  }
+  activeChat=id;
+  render();
+}
+
+function renderChat(app){
+  const c=character(activeChat);
+  const chat=data.chats[activeChat];
+  if(!c||!chat){activeChat=null;render();return;}
+  app.innerHTML=`
+    <div class="chat-header">
+      <button class="back" id="back">‹</button>
+      <div class="avatar">${esc(c.emoji)}</div>
+      <div><div class="name">${esc(c.name)}</div><div class="tag">ROLEPLAY CHARACTER</div></div>
+    </div>
+    <div class="messages" id="messages">
+      ${chat.messages.map(m=>`
+        <div class="bubble ${m.role==="user"?"user":"bot"}">${esc(m.text)}</div>
+      `).join("")}
+    </div>
+    <form class="chat-compose" id="sendForm">
+      <input id="messageInput" placeholder="Write your message..." autocomplete="off" required>
+      <button class="primary" type="submit">↑</button>
+    </form>
+    <div class="notice">Demo chat · AI will be connected in a future stage</div>`;
+  document.getElementById("back").onclick=()=>{
+    activeChat=null;render();
+  };
+  const messages=document.getElementById("messages");
+  messages.scrollTop=messages.scrollHeight;
+  document.getElementById("sendForm").onsubmit=e=>{
+    e.preventDefault();
+    const input=document.getElementById("messageInput");
+    const text=input.value.trim();
+    if(!text)return;
+    chat.messages.push({role:"user",text});
+    chat.updated=Date.now();
+    save();
+    render();
+  };
+}
+
+render();
+</script>
+</body>
+</html>
